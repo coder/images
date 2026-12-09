@@ -17,6 +17,10 @@ COPY first-run-notice.txt /usr/local/etc/vscode-dev-containers/
 RUN rm -R /opt/conda && \
     rm /usr/local/etc/vscode-dev-containers/conda-notice.txt
 
+# Remove Oryx, the Codespaces build tool. It bundles its own copy of the
+# ASP.NET Core runtime, which an apt upgrade cannot update.
+RUN rm -R /usr/local/oryx /usr/local/buildscriptgen
+
 # Install Chrome for AI Browser Testing
 RUN yes | npx playwright install chrome
 
@@ -46,3 +50,17 @@ RUN usermod -l coder codespace && \
     chmod 0440 /etc/sudoers.d/coder /etc/sudoers.d/nopasswd
 
 USER coder
+
+# Update npm within its major version for every nvm Node.js version, because
+# the npm that ships with Node.js can lag behind npm releases.
+RUN for node_dir in /usr/local/share/nvm/versions/node/*; do \
+        npm_major="$("${node_dir}/bin/npm" --version | cut -d. -f1)" && \
+        PATH="${node_dir}/bin:${PATH}" npm install -g "npm@${npm_major}" || exit 1; \
+    done
+
+# Update the bundled net-imap gem for every installed Ruby, and remove the
+# version that shipped with Ruby.
+RUN for ruby_dir in /usr/local/rubies/[0-9]*; do \
+        "${ruby_dir}/bin/gem" update net-imap --no-document && \
+        "${ruby_dir}/bin/gem" cleanup net-imap || exit 1; \
+    done
