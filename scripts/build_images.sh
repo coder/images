@@ -16,6 +16,7 @@ TAG="ubuntu"
 DRY_RUN=false
 QUIET=false
 NO_CACHE=false
+TEST=true
 
 function usage() {
   echo "Usage: $(basename "$0") [options]"
@@ -30,6 +31,7 @@ function usage() {
   echo "                              e.g. ubuntu)"
   echo " --quiet                      Suppress container build output"
   echo " --no-cache                   Build without the layer cache"
+  echo " --no-test                    Skip the smoke tests after building"
   exit 1
 }
 
@@ -42,7 +44,8 @@ options=$(getopt \
                 dry-run, \
                 tag:, \
                 quiet, \
-                no-cache" \
+                no-cache, \
+                no-test" \
             --options="h" \
             -- "$@")
 # allow checking the exit code separately here, because we need both
@@ -68,6 +71,9 @@ while true; do
     ;;
   --no-cache)
     NO_CACHE=true
+    ;;
+  --no-test)
+    TEST=false
     ;;
   -h|--help)
     usage
@@ -130,3 +136,10 @@ for image in "${IMAGES[@]}"; do
     --tag="$example_image_ref" \
     --tag="$enterprise_image_ref" \| indent
 done
+
+# Smoke test the images that were just built. This runs as part of the build
+# so CI catches regressions on pull requests and before images are pushed,
+# without a separate workflow step. Pass --no-test to skip it locally.
+if [ "$DRY_RUN" = false ] && [ "$TEST" = true ]; then
+  "$PROJECT_ROOT/scripts/test_images.sh" --tag="$TAG"
+fi

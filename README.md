@@ -36,6 +36,25 @@ Each image is published with the following tag variants:
 > For backward compatibility, these images are also available with the `enterprise-` prefix
 > (e.g., `codercom/enterprise-base`), but the `example-` prefix is recommended for new deployments.
 
+## Disclaimer
+
+These images are **examples** and are provided for reference only. They are
+rebuilt weekly from upstream base images and package repositories, so there is
+no compatibility guarantee between builds: tools and versions may be added,
+upgraded, or removed without notice.
+
+For production deployments, pin to a specific snapshot tag (for example
+`codercom/example-base:ubuntu-20250101`), hardcode the image digest
+(`codercom/example-base@sha256:...`), or mirror the specific versions you
+depend on in your own image.
+
+## Testing
+
+Smoke tests live in `scripts/test_images.sh` and run automatically after
+`scripts/build_images.sh` (pass `--no-test` to skip them). They verify each
+locally available `codercom/example-<name>:<tag>` image; pass
+`--image=<name>` to `test_images.sh` to test a single image.
+
 ## Contributing
 
 See our [contributing guide](.github/CONTRIBUTING.md).
