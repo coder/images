@@ -1,0 +1,25 @@
+{
+  "name": "integration-e2e-checks",
+  "private": true,
+  "description": "Validation plan checks for the live test, run with e2e (e2e.com). See ../SKILL.md.",
+  "type": "module",
+  "engines": {
+    "node": "^22.22.3 || >=24.8.0"
+  },
+  "scripts": {
+    "check": "e2e run --reporter list"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "4.0.118",
+    "@ai-sdk/openai-compatible": "3.0.102",
+    "@e2e-dev/core": "0.26.1",
+    "@e2e-dev/web": "0.17.1",
+    "ai": "7.1.3",
+    "e2e": "0.26.0",
+    "playwright": "1.65.1"
+  },
+  "overrides": {
+    "oxc-parser": "0.158.0",
+    "oxc-transform": "0.158.0"
+  }
+}
